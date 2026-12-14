@@ -1,0 +1,45 @@
+# Project 1: PHP 5.6 + Apache + MySQL 5.7 (+ phpMyAdmin)
+# Chạy: docker compose up -d --build  -> http://localhost:8081
+services:
+  web:
+    build: .
+    image: oss-php5-apache
+    container_name: p1-web
+    ports:
+      - "8081:80"
+    environment:
+      DB_HOST: db
+      DB_USER: student
+      DB_PASS: student123
+      DB_NAME: qlsv
+    depends_on:
+      - db
+
+  db:
+    image: mysql:5.7          # PHP 5.6 không đăng nhập được MySQL 8
+    platform: linux/amd64     # mysql:5.7 không có bản ARM (Mac chip M)
+    container_name: p1-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: qlsv
+      MYSQL_USER: student
+      MYSQL_PASSWORD: student123
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - p1-mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  pma:
+    image: phpmyadmin:5
+    container_name: p1-pma
+    ports:
+      - "8082:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+
+volumes:
+  p1-mysql-data:

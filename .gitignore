@@ -1,0 +1,10 @@
+node_modules/
+target/
+bin/
+obj/
+publish/
+__pycache__/
+.pytest_cache/
+*.tar
+.env
+.vscode/

@@ -1,0 +1,29 @@
+# Push code PHP lên nhánh main -> tự động upload lên InfinityFree qua FTP
+name: Deploy PHP -> InfinityFree
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "cicd/php-app/**"
+      - ".github/workflows/deploy-php.yml"
+  workflow_dispatch:        # cho phép bấm chạy tay trong tab Actions
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy code
+        uses: actions/checkout@v4
+
+      - name: Kiểm tra cú pháp PHP
+        run: find cicd/php-app -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Upload lên hosting qua FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}       # vd: ftpupload.net
+          username: ${{ secrets.FTP_USERNAME }}   # vd: if0_12345678
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./cicd/php-app/
+          server-dir: /htdocs/

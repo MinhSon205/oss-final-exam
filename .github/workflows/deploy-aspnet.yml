@@ -1,0 +1,33 @@
+# Push code ASP.NET lên main -> build/publish -> upload lên MonsterASP.NET qua FTP
+name: Deploy ASP.NET -> MonsterASP
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "cicd/aspnet-app/**"
+      - ".github/workflows/deploy-aspnet.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build + publish
+        run: dotnet publish cicd/aspnet-app/aspnet-app.csproj -c Release -o publish
+
+      - name: Upload lên hosting qua FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.ASP_FTP_SERVER }}      # lấy ở trang Deploy của MonsterASP
+          username: ${{ secrets.ASP_FTP_USERNAME }}
+          password: ${{ secrets.ASP_FTP_PASSWORD }}
+          protocol: ftps                              # MonsterASP khuyên dùng FTPS
+          local-dir: ./publish/
+          server-dir: /wwwroot/

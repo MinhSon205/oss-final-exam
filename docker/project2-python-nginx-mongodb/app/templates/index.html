@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><title>Project 2 - Python + Nginx + MongoDB</title></head>
+<body style="font-family:sans-serif;max-width:700px;margin:30px auto">
+  <h1>Việc cần làm</h1>
+  <p>Flask (gunicorn) sau Nginx, dữ liệu trong MongoDB</p>
+  <p>Container xử lý request: <b>{{ host }}</b></p>
+  {% if error %}
+    <p style="color:red">Chưa kết nối được MongoDB: {{ error }}</p>
+  {% endif %}
+  <form method="post" action="add">
+    <input name="title" placeholder="Việc cần làm" required>
+    <button type="submit">Thêm</button>
+  </form>
+  <ul>
+    {% for t in todos %}<li>{{ t.title }}</li>{% endfor %}
+  </ul>
+</body>
+</html>

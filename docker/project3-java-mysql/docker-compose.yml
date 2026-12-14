@@ -1,0 +1,33 @@
+# Project 3: Java 17 + MySQL 8
+# Chạy: docker compose up -d --build  -> http://localhost:8084
+services:
+  app:
+    build: .
+    image: oss-java-app
+    container_name: p3-app
+    ports:
+      - "8084:8080"
+    environment:
+      DB_HOST: db
+      DB_NAME: shop
+      DB_USER: student
+      DB_PASS: student123
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    container_name: p3-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: shop
+      MYSQL_USER: student
+      MYSQL_PASSWORD: student123
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3308:3306"
+    volumes:
+      - p3-mysql-data:/var/lib/mysql
+
+volumes:
+  p3-mysql-data:

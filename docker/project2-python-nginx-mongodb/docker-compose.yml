@@ -1,0 +1,33 @@
+# Project 2: Python (Flask) + Nginx + MongoDB
+# Chạy: docker compose up -d --build  -> http://localhost:8083
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: p2-nginx
+    ports:
+      - "8083:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  app:
+    build: ./app
+    image: oss-python-flask
+    container_name: p2-app
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: todo_db
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:7
+    container_name: p2-mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - p2-mongo-data:/data/db
+
+volumes:
+  p2-mongo-data:

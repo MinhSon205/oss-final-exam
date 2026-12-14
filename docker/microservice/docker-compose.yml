@@ -1,0 +1,97 @@
+# Ghép 4 ứng dụng thành hệ thống microservice sau 1 API gateway
+# Chạy: docker compose up -d --build  -> http://localhost:8080
+# Dùng image Docker Hub thay vì build: đặt biến DOCKERHUB_USER rồi
+#   docker compose pull && docker compose up -d --no-build
+services:
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./gateway/html:/usr/share/nginx/html:ro
+    networks: [front]
+    depends_on: [php-web, python-app, java-app, node-app]
+
+  # ---- Service 1: PHP + MySQL 5.7 ----
+  php-web:
+    build: ../project1-php5-apache-mysql
+    image: ${DOCKERHUB_USER:-local}/oss-php5-apache:latest
+    environment:
+      DB_HOST: php-db
+      DB_USER: student
+      DB_PASS: student123
+      DB_NAME: qlsv
+    networks: [front, php-net]
+    depends_on: [php-db]
+
+  php-db:
+    image: mysql:5.7
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: qlsv
+      MYSQL_USER: student
+      MYSQL_PASSWORD: student123
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - php-db-data:/var/lib/mysql
+      - ../project1-php5-apache-mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks: [php-net]
+
+  # ---- Service 2: Python + MongoDB ----
+  python-app:
+    build: ../project2-python-nginx-mongodb/app
+    image: ${DOCKERHUB_USER:-local}/oss-python-flask:latest
+    environment:
+      MONGO_URL: mongodb://python-db:27017
+      MONGO_DB: todo_db
+    networks: [front, python-net]
+    depends_on: [python-db]
+
+  python-db:
+    image: mongo:7
+    volumes:
+      - python-db-data:/data/db
+    networks: [python-net]
+
+  # ---- Service 3: Java + MySQL 8 ----
+  java-app:
+    build: ../project3-java-mysql
+    image: ${DOCKERHUB_USER:-local}/oss-java-app:latest
+    environment:
+      DB_HOST: java-db
+      DB_NAME: shop
+      DB_USER: student
+      DB_PASS: student123
+    networks: [front, java-net]
+    depends_on: [java-db]
+
+  java-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: shop
+      MYSQL_USER: student
+      MYSQL_PASSWORD: student123
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - java-db-data:/var/lib/mysql
+    networks: [java-net]
+
+  # ---- Service 4: Node.js ----
+  node-app:
+    build: ../../cicd/node-app
+    image: ${DOCKERHUB_USER:-local}/oss-node-app:latest
+    networks: [front]
+
+networks:
+  front:       # gateway nói chuyện với các app
+  php-net:     # mỗi app + DB riêng một mạng: app khác không chạm được DB này
+  python-net:
+  java-net:
+
+volumes:
+  php-db-data:
+  python-db-data:
+  java-db-data:

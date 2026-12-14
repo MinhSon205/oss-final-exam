@@ -1,0 +1,35 @@
+# Push code Node lên main -> chạy test -> gọi Deploy Hook của Render
+name: Deploy Node -> Render
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "cicd/node-app/**"
+      - ".github/workflows/deploy-node.yml"
+  workflow_dispatch:
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cicd/node-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cài thư viện
+        run: npm install
+
+      - name: Chạy test
+        run: npm test
+
+      - name: Gọi Render deploy hook
+        if: github.ref == 'refs/heads/main'
+        env:
+          deploy_url: ${{ secrets.RENDER_DEPLOY_HOOK_NODE }}
+        run: curl -fsS -X POST "$deploy_url"

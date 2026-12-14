@@ -1,0 +1,43 @@
+# Push lên main (thư mục docker/ hoặc node-app đổi) -> build 4 image -> push Docker Hub
+name: Docker -> Docker Hub
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "docker/**"
+      - "cicd/node-app/**"
+      - ".github/workflows/docker-publish.yml"
+  workflow_dispatch:
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: oss-php5-apache
+            context: docker/project1-php5-apache-mysql
+          - name: oss-python-flask
+            context: docker/project2-python-nginx-mongodb/app
+          - name: oss-java-app
+            context: docker/project3-java-mysql
+          - name: oss-node-app
+            context: cicd/node-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Đăng nhập Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build và push ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}:${{ github.sha }}

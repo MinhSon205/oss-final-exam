@@ -1,7 +1,7 @@
 const express = require("express");
 const os = require("os");
 
-const VERSION = "v1.0";
+const VERSION = "v2.0";
 const app = express();
 
 app.get("/", (req, res) => {
